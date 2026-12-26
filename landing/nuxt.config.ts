@@ -2,6 +2,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import englishCopy from "./locales/en.json";
 import vuetify from "vite-plugin-vuetify";
+import { guidePages } from "./data/guidePages";
 import { generateI18nRoutes, supportedLocales } from "./data/i18n";
 
 declare const process: {
@@ -17,8 +18,12 @@ const githubRepo = process.env.NUXT_PUBLIC_GITHUB_REPO || "777genius/agent-teams
 const githubReleasesUrl = `https://github.com/${githubRepo}/releases`;
 const muxPlaybackId = process.env.NUXT_PUBLIC_MUX_PLAYBACK_ID || "XTe00IekIDsI01CCJvnxaUgsDAFcDVGmniUJAHSrFsd6I";
 const muxBackgroundPlaybackId = process.env.NUXT_PUBLIC_MUX_BACKGROUND_PLAYBACK_ID || "qyeNuDjFqoDALK8eB02jMTOWUz006BdIhiqiAip3U00x7I";
+const gaMeasurementId = process.env.NUXT_PUBLIC_GA_MEASUREMENT_ID || "G-1Y7KQ05329";
 const docsSiteUrl =
   process.env.AGENT_TEAMS_DOCS_SITE_URL || process.env.NUXT_PUBLIC_DOCS_SITE_URL || "";
+
+// Mirror builds (GitHub Pages) point search engines at the production host.
+const canonicalSiteUrl = process.env.NUXT_PUBLIC_CANONICAL_SITE_URL || siteUrl;
 
 process.env.NUXT_PUBLIC_SITE_URL = siteUrl;
 if (docsSiteUrl) {
@@ -125,6 +130,7 @@ export default defineNuxtConfig({
       ],
       routes: [
         ...generateI18nRoutes(),
+        ...guidePages.map((page) => page.path),
         "/privacy",
         "/sitemap.xml",
         "/robots.txt",
@@ -151,13 +157,7 @@ export default defineNuxtConfig({
     bundle: {
       optimizeTranslationDirective: false
     },
-    detectBrowserLanguage: {
-      useCookie: true,
-      cookieKey: "i18n_redirected",
-      redirectOn: "root",
-      alwaysRedirect: false,
-      fallbackLocale: "en"
-    }
+    detectBrowserLanguage: false
   },
   // @ts-expect-error - field provided by nuxt modules
   site: {
@@ -170,11 +170,13 @@ export default defineNuxtConfig({
     },
     public: {
       siteUrl,
+      canonicalSiteUrl,
       githubRepo,
       githubReleasesUrl,
       docsSiteUrl,
       muxPlaybackId,
-      muxBackgroundPlaybackId
+      muxBackgroundPlaybackId,
+      gaMeasurementId
     }
   }
 });
